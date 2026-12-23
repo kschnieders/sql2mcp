@@ -48,8 +48,8 @@ internal sealed class McpEndpointGuard(IHostEnvironment environment, IOptions<Au
         if (unprotected)
         {
             throw new InvalidOperationException(
-                "The sql2mcp MCP endpoint has no authorization. Outside development, add RequireAuthorization() to " +
-                "MapSql2Mcp(...), or AllowAnonymous() if the endpoint is really meant to be open to everyone.");
+                "The sql2mcp MCP endpoint has no authorization. Outside development, add RequireApiKey(...) or " +
+                "RequireAuthorization() to MapSql2Mcp(...), or AllowAnonymous() if the endpoint is really meant to be open to everyone.");
         }
     };
 
@@ -57,5 +57,6 @@ internal sealed class McpEndpointGuard(IHostEnvironment environment, IOptions<Au
     private static bool HasDecision(Endpoint endpoint) =>
         endpoint.Metadata.GetMetadata<IAuthorizeData>() is not null
         || endpoint.Metadata.GetMetadata<AuthorizationPolicy>() is not null
-        || endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null;
+        || endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null
+        || endpoint.Metadata.GetMetadata<ApiKeyMetadata>() is not null;
 }

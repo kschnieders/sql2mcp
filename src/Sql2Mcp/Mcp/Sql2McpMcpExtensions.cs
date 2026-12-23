@@ -42,11 +42,11 @@ public static class Sql2McpMcpExtensions
     /// <param name="endpoints">The application or a route group.</param>
     /// <param name="pattern">The path of the endpoint.</param>
     /// <returns>
-    /// The endpoint, so that you can add <c>RequireAuthorization()</c> or <c>AllowAnonymous()</c>.
-    /// Outside development, the application only starts if one of the two is set.
+    /// The endpoint, so that you can add <c>RequireApiKey(...)</c>, <c>RequireAuthorization()</c> or <c>AllowAnonymous()</c>.
+    /// Outside development, the application only starts if one of them is set.
     /// </returns>
     /// <exception cref="InvalidOperationException"><see cref="AddMcp"/> was not called.</exception>
-    public static IEndpointConventionBuilder MapSql2Mcp(this IEndpointRouteBuilder endpoints, string pattern = "/mcp")
+    public static Sql2McpEndpointBuilder MapSql2Mcp(this IEndpointRouteBuilder endpoints, string pattern = "/mcp")
     {
         ArgumentNullException.ThrowIfNull(endpoints);
         ArgumentException.ThrowIfNullOrWhiteSpace(pattern);
@@ -59,6 +59,6 @@ public static class Sql2McpMcpExtensions
                 "MapSql2Mcp needs MCP to be switched on. Add .AddMcp() to the AddSql2Mcp(...) call.");
         }
 
-        return endpoints.MapMcp(pattern).WithMetadata(new Sql2McpEndpointMetadata());
+        return new Sql2McpEndpointBuilder(endpoints.MapMcp(pattern).WithMetadata(new Sql2McpEndpointMetadata()));
     }
 }

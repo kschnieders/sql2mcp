@@ -38,4 +38,7 @@ internal static partial class McpLog
 
     [LoggerMessage(EventId = 21, Level = LogLevel.Error, Message = "MCP tool {Tool} failed.")]
     public static partial void ToolFailed(ILogger logger, Exception exception, string tool);
+
+    [LoggerMessage(EventId = 22, Level = LogLevel.Warning, Message = "A call to the MCP endpoint from {RemoteAddress} was rejected: API key missing or wrong.")]
+    public static partial void ApiKeyRejected(ILogger logger, string remoteAddress);
 }

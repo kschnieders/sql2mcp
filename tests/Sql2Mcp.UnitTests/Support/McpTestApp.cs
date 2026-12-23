@@ -73,9 +73,15 @@ internal sealed class McpTestApp : IAsyncDisposable
         return new McpTestApp(app, database, logs);
     }
 
-    public async Task<McpClient> ConnectAsync(string path = "/mcp")
+    public async Task<McpClient> ConnectAsync(string path = "/mcp", string? apiKey = null)
     {
         var options = new HttpClientTransportOptions { Endpoint = new Uri(Http.BaseAddress!, path) };
+
+        if (apiKey is not null)
+        {
+            options.AdditionalHeaders = new Dictionary<string, string> { ["Authorization"] = $"Bearer {apiKey}" };
+        }
+
         return await McpClient.CreateAsync(new HttpClientTransport(options, Http, loggerFactory: null, ownsHttpClient: true));
     }
 

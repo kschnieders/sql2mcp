@@ -68,10 +68,124 @@ builder.Services
     .AddGatesFromAssemblyContaining<CustomerGate>()
     .AddMcp();
 
-app.MapSql2Mcp("/mcp").RequireAuthorization();
+app.MapSql2Mcp("/mcp").RequireApiKey(builder.Configuration["Mcp:ApiKey"]);
 ```
 
 AI assistants can now call your gates as tools, and nothing else. The tools are named after the gate and the query, for example `customers_by_city`.
+
+## Protecting the MCP endpoint
+
+Outside development, the application does not start until you have decided who may call the endpoint. You have three options.
+
+### An API key
+
+This is the quickest way and needs nothing else in your application.
+
+```csharp
+app.MapSql2Mcp("/mcp").RequireApiKey(builder.Configuration["Mcp:ApiKey"]);
+```
+
+Keep the key out of your repository. Locally you can store it in the user secrets, on a server in the environment variable `Mcp__ApiKey`:
+
+```
+dotnet user-secrets set "Mcp:ApiKey" "<a long random value>"
+```
+
+A key needs at least 16 characters. `openssl rand -hex 32` gives you a good one. Clients send it as `Authorization: Bearer <key>` or as `X-API-Key: <key>`. You can pass several keys, for example one per client, so that you can take a single one away later.
+
+A key only says that a caller is allowed in, not who it is. Everyone with a key sees the same data. Always use HTTPS, otherwise the key travels in plain text.
+
+### The sign-in your application already has
+
+If your application uses ASP.NET Core authentication, use it for the endpoint as well:
+
+```csharp
+app.MapSql2Mcp("/mcp").RequireAuthorization();
+```
+
+For assistants that sign in with OAuth, the MCP SDK can tell them where to get a token. A typical setup with JWT bearer tokens looks like this:
+
+```csharp
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = McpAuthenticationDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.Authority = "https://login.example.com";
+        options.Audience = "https://api.example.com/mcp";
+    })
+    .AddMcp(options =>
+    {
+        options.ResourceMetadata = new ProtectedResourceMetadata
+        {
+            Resource = "https://api.example.com/mcp",
+            AuthorizationServers = { "https://login.example.com" },
+        };
+    });
+
+builder.Services.AddAuthorization();
+```
+
+`RequireAuthorization("PolicyName")` works too, if only some users should get access.
+
+### Open to everyone
+
+```csharp
+app.MapSql2Mcp("/mcp").AllowAnonymous();
+```
+
+Only do this if the data behind your gates is public anyway.
+
+## Connecting an AI assistant
+
+The endpoint speaks MCP over HTTP (the "Streamable HTTP" transport). Every client that supports remote MCP servers needs the same two things: the URL of the endpoint and, if you use an API key, the header `Authorization: Bearer <key>`.
+
+### Try it first
+
+The [MCP Inspector](https://github.com/modelcontextprotocol/inspector) shows you exactly what an assistant will see.
+
+```
+npx @modelcontextprotocol/inspector
+```
+
+Choose the HTTP transport, enter your URL, for example `http://localhost:5000/mcp`, and add the header if your endpoint is protected. You can then list the tools and call them by hand.
+
+### Claude Code
+
+```
+claude mcp add --transport http my-data https://api.example.com/mcp --header "Authorization: Bearer <key>"
+```
+
+To share the server with your team without sharing the key, put it in a `.mcp.json` file in the project. The key is then read from an environment variable:
+
+```json
+{
+  "mcpServers": {
+    "my-data": {
+      "type": "http",
+      "url": "https://api.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${MCP_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+### Claude on the web and other hosted assistants
+
+Hosted assistants call your endpoint from their own servers, so it has to be reachable from the internet over HTTPS. In Claude you add it as a custom connector with its URL and choose how to sign in: OAuth, or an API key sent as a bearer token.
+
+### Other clients
+
+Editors and other tools with MCP support work the same way. Look for "remote" or "HTTP" MCP servers in their settings and enter the URL and the header.
+
+### Help the assistant find the right tool
+
+An assistant only knows what your descriptions tell it. A sentence in `table.Describe(...)` and in each `[GateQuery("...")]` makes a real difference, and so do column descriptions for anything that is not obvious, such as units or status codes.
 
 ## Default queries
 
@@ -109,7 +223,7 @@ Columns with names like `Password`, `Token` or `IBAN` cause a warning in the log
 - Tables and columns are hidden unless you allow them.
 - AI assistants can only call your queries. They cannot send SQL.
 - Every query has a row limit and a timeout. Without your own setting that is 100 rows and 30 seconds.
-- Outside development, the MCP endpoint requires authorization. Without it the application does not start.
+- Outside development, the MCP endpoint must be protected by an API key or by your own sign-in. Without that the application does not start.
 - Logs contain the names of query parameters, not their values.
 
 Also use a database user that only has read permissions. sql2mcp controls what your gates expose, but it does not replace database security.

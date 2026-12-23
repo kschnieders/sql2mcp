@@ -37,11 +37,21 @@ To look at the MCP side, point an MCP client at the endpoint. The MCP Inspector 
 npx @modelcontextprotocol/inspector
 ```
 
-Choose the transport "Streamable HTTP" and enter `http://localhost:5080/mcp`. You will see five tools: `products_list`, `products_by_id`, `customers_list`, `customers_by_id` and `customers_by_city`.
+Choose the HTTP transport and enter `http://localhost:5080/mcp`. You will see five tools: `products_list`, `products_by_id`, `customers_list`, `customers_by_id` and `customers_by_city`.
 
 Note that `Email` is a column in the `Customers` table but never shows up, because `CustomerGate` does not allow it.
+
+## Protect the endpoint
+
+The sample leaves the MCP endpoint open as long as no key is set, which only works in development. To protect it, set a key:
+
+```
+dotnet user-secrets set "Mcp:ApiKey" "<a long random value>"
+```
+
+After a restart every MCP client has to send the header `Authorization: Bearer <your key>`.
 
 ## Things to try
 
 - Rename `c.City` to a column that does not exist and start the app. It stops right away and tells you what is wrong.
-- Start with `ASPNETCORE_ENVIRONMENT=Production`. The app refuses to start, because the MCP endpoint has no authorization.
+- Remove the key and start with `ASPNETCORE_ENVIRONMENT=Production`. The app refuses to start, because the MCP endpoint would be open.

@@ -28,9 +28,14 @@ app.MapGet("/customers", (string? city, CustomerGate customers, CancellationToke
         ? customers.ListAsync(cancellationToken: cancellationToken)
         : customers.ByCityAsync(city, cancellationToken));
 
-// Dieselben Gates für KI-Assistenten. Ohne RequireAuthorization() läuft das nur in der Entwicklungsumgebung,
-// überall sonst bricht sql2mcp den Start ab. Für eine echte Anwendung also:
-// app.MapSql2Mcp("/mcp").RequireAuthorization();
-app.MapSql2Mcp("/mcp");
+// Dieselben Gates für KI-Assistenten.
+var mcp = app.MapSql2Mcp("/mcp");
+
+// Steht ein Schlüssel in der Konfiguration, muss ihn jeder Aufrufer mitschicken. Ohne Schlüssel bleibt der
+// Endpunkt offen, und das lässt sql2mcp nur in der Entwicklungsumgebung zu. Überall sonst bricht der Start ab.
+if (builder.Configuration["Mcp:ApiKey"] is { Length: > 0 } apiKey)
+{
+    mcp.RequireApiKey(apiKey);
+}
 
 app.Run();
