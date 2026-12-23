@@ -1,0 +1,23 @@
+# Build-Ausgaben
+bin/
+obj/
+artifacts/
+*.nupkg
+*.snupkg
+
+# Testergebnisse
+TestResults/
+*.trx
+coverage*.xml
+
+# Editoren
+.vs/
+.idea/
+*.user
+*.suo
+.vscode/*
+!.vscode/extensions.json
+
+# Lokale Einstellungen. Verbindungszeichenfolgen gehören in die User Secrets, nicht ins Repo.
+appsettings.*.local.json
+.env

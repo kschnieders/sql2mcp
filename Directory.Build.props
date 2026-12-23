@@ -1,0 +1,13 @@
+<Project>
+
+  <!-- Gilt für alle Projekte im Repo, damit Bibliothek, Beispiel und Tests gleich streng gebaut werden. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,34 @@
+name: release
+
+# Läuft, sobald ein Tag wie v0.1.0 gepusht wird. Die Versionsnummer des Pakets kommt aus dem Tag.
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build Sql2Mcp.slnx --configuration Release -p:Version=${GITHUB_REF_NAME#v}
+
+      # Veröffentlicht wird nur, was alle Tests besteht.
+      - name: Unit tests
+        run: dotnet test --project tests/Sql2Mcp.UnitTests --configuration Release --no-build
+
+      - name: Integration tests
+        run: dotnet test --project tests/Sql2Mcp.IntegrationTests --configuration Release --no-build
+
+      - name: Pack
+        run: dotnet pack src/Sql2Mcp --configuration Release --no-build -p:Version=${GITHUB_REF_NAME#v} --output artifacts
+
+      # Der Schlüssel liegt als Secret NUGET_API_KEY in den Einstellungen des Repos.
+      - name: Publish to nuget.org
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate

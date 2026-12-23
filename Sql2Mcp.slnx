@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Sql2Mcp/Sql2Mcp.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Sql2Mcp.Sample/Sql2Mcp.Sample.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sql2Mcp.UnitTests/Sql2Mcp.UnitTests.csproj" />
+    <Project Path="tests/Sql2Mcp.IntegrationTests/Sql2Mcp.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,27 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build Sql2Mcp.slnx --configuration Release
+
+      - name: Unit tests
+        run: dotnet test --project tests/Sql2Mcp.UnitTests --configuration Release --no-build
+
+      # Die Integrationstests starten SQL Server in einem Container. Docker ist auf ubuntu-latest schon da.
+      - name: Integration tests
+        run: dotnet test --project tests/Sql2Mcp.IntegrationTests --configuration Release --no-build

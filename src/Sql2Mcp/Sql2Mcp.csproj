@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Sql2Mcp</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- Alles, was nuget.org auf der Paketseite anzeigt. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>sql2mcp</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>Kay Schnieders</Authors>
+    <Description>Expose exactly the SQL Server data you choose, to your own code and to AI assistants. Read-only gates with an optional built-in MCP endpoint.</Description>
+    <PackageTags>sql-server;mcp;model-context-protocol;ai;dapper;read-only</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/kschnieders/sql2mcp</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/kschnieders/sql2mcp</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <!--
+    Die Bibliothek hängt am ASP.NET-Core-Framework und nicht an einzelnen Paketen daraus.
+    In einer Web-Anwendung ist es ohnehin da, und so gibt es keine Versionskonflikte.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+  </ItemGroup>
+
+  <!-- Die Tests prüfen auch interne Bausteine wie den SQL-Aufbau direkt, ohne Umweg über eine Datenbank. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sql2Mcp.UnitTests" />
+    <InternalsVisibleTo Include="Sql2Mcp.IntegrationTests" />
+  </ItemGroup>
+
+</Project>

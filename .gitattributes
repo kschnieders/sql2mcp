@@ -1,0 +1,3 @@
+# Überall LF, auch unter Windows. So sehen Dateien auf jedem Rechner und in der CI gleich aus.
+* text=auto eol=lf
+*.cs diff=csharp
